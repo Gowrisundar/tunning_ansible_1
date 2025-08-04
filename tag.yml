@@ -1,0 +1,23 @@
+---
+- name: notify alias configure play
+  hosts: dev
+  become: true
+  tasks:
+    - name: change content on blue server
+      ansible.builtin.copy:
+        content: "Welcome to blue server"
+        dest: /var/www/html/index.html
+      notify: service_restart
+      tags: [never, blue]
+    - name: change content on green server
+      ansible.builtin.copy:  
+        content: "Welcome to green server"
+        dest: /var/www/html/index.html  
+      notify: service_restart         
+      tags: [never, green]
+  handlers:
+    - name: service_restart
+      ansible.builtin.service:
+        name: httpd
+        state: restarted
+        enabled: yes
